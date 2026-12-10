@@ -47,4 +47,14 @@ export const api = {
     request<import('../types').Day>(`/habits/${id}/log`, {
       method: 'PUT', body: JSON.stringify({ date, done }),
     }),
+  signal: (articleId: number, signalType: 'interesting' | 'not_interesting') =>
+    fetch(`/api/news/${articleId}/signal`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ signal: signalType }),
+      credentials: 'include',
+    }).then(async (r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`)
+      return r.json()
+    }),
 }

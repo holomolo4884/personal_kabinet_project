@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.clients.rss import fetch_feed
 from app.models import Article, Source
 from app.repositories import news as news_repo
+from app.repositories.interests import update_weight
 from app.seed import load_fixtures
 
 LOG = logging.getLogger(__name__)
@@ -42,8 +43,13 @@ async def fetch_and_cache(db: AsyncSession, mode: str = "live") -> dict[str, Any
         return await _load_snapshots(db, enabled)
 
     if mode == "cache":
-        count = await news_repo.count_articles(db)
-        return {"mode": "cache", "sources": len(enabled), "articles": count}
+        articles = await news_repo.list_articles(db, lang=None, limit=1000, since_days=None)
+        return {
+            "mode": "cache",
+            "sources": len(enabled),
+            "articles": len(articles),
+            "article_list": articles,
+        }
 
     # mode == "live"
     sources_ok = 0
@@ -170,3 +176,51 @@ def _score_article(article: Article, interests: set[str], now: datetime) -> tupl
         score += 0.5
 
     return score, reasons
+
+
+async def process_signal(
+    db: AsyncSession,
+    user_id: str,
+    article_id: int,
+    signal_type: str,
+) -> None:
+    """Обрабатывает сигнал и обновляет веса интересов пользователя."""
+    # Получаем статью
+    article = await db.get(Article, article_id)
+    if not article:
+        raise ValueError("Article not found")
+
+    # Определяем дельту
+    delta = 0.15 if signal_type == "interesting" else -0.25
+
+    # Обновляем веса для тегов статьи
+    if article.tags:
+        for tag in article.tags:
+            await update_weight(db, user_id, tag, delta)
+
+    await db.commit()
+
+
+async def apply_signal(
+    db: AsyncSession,
+    session_id: str,
+    article_id: int,
+    signal_type: str,
+) -> None:
+    """Обрабатывает сигнал и обновляет веса интересов пользователя."""
+    from app.repositories.interests import update_weight
+
+    # Получаем статью
+    article = await db.get(Article, article_id)
+    if not article:
+        raise ValueError("Article not found")
+
+    # Определяем дельту
+    delta = 0.15 if signal_type == "interesting" else -0.25
+
+    # Обновляем веса для тегов статьи
+    if article.tags:
+        for tag in article.tags:
+            await update_weight(db, session_id, tag, delta)
+
+    await db.commit()

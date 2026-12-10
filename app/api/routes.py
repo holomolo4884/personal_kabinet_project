@@ -24,6 +24,7 @@ from app.schemas.api import (
     ProfilePatch,
     ReorderIn,
     ResetIn,
+    SignalIn,
     SourceOut,
 )
 from app.services import habits as habits_svc
@@ -277,3 +278,15 @@ async def refresh_news(
     stats = await news_svc.fetch_and_cache(db, mode=settings.news_mode)
     await db.commit()
     return dict(stats)
+
+
+@router.post("/news/{article_id}/signal")
+async def signal_news(
+    article_id: int,
+    payload: SignalIn,
+    session: AsyncSession = Depends(get_db),
+    sid: str = Depends(get_sid),
+) -> dict:
+    """Принимает сигнал "interesting" или "not_interesting" и обновляет веса."""
+    await news_svc.apply_signal(session, sid, article_id, payload.signal)
+    return {"ok": True}

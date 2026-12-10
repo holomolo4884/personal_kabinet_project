@@ -45,3 +45,25 @@ export interface HabitStats {
 }
 export interface History { date_from: string; date_to: string; today: string; cells: HistoryCell[]; habits: HabitStats[] }
 export interface HabitCreatePayload { title: string; emoji: string; color: string; weekdays: number[] }
+
+export interface Article {
+  id: number
+  title: string
+  summary: string
+  url: string
+  source_name: string
+  published_at: string
+  score: number
+  reasons: string[]
+}
+
+export interface NewsResponse {
+  articles: Article[]
+}
+
+export interface BootstrapResponse {
+  profile: Profile
+  interests: Interest[]
+  news: NewsResponse
+  meta: Meta
+}

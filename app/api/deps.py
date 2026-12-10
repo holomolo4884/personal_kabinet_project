@@ -1,3 +1,4 @@
+import uuid
 from collections.abc import AsyncIterator
 
 from fastapi import Depends, Request, Response
@@ -40,3 +41,11 @@ async def get_sid(
     if created:
         set_session_cookie(response, settings, sid)
     return sid
+
+
+async def get_current_user(request: Request) -> str:
+    """Получает user_id из сессии или создаёт новый."""
+    user_id = request.cookies.get("user_id")
+    if not user_id:
+        user_id = str(uuid.uuid4())
+    return user_id

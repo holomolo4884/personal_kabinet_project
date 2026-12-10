@@ -173,3 +173,7 @@ class HabitLogPut(BaseModel):
 
 class ReorderIn(BaseModel):
     ids: list[int] = Field(default_factory=list)
+
+
+class SignalIn(BaseModel):
+    signal: Literal["interesting", "not_interesting"]
