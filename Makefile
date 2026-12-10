@@ -31,3 +31,6 @@ reset:
 
 docker:
 	docker build -t personal-cabinet . && docker run --rm -p 7860:7860 personal-cabinet
+
+check-feeds:
+	. .venv/bin/activate && python scripts/check_feeds.py

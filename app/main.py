@@ -10,6 +10,7 @@ from app.api.routes import router
 from app.config import Settings, get_settings
 from app.db import Database
 from app.domain.errors import DomainError
+from app.seed import seed_sources
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -36,6 +37,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         db = Database(settings.database_url)
         await db.create_all()
         app.state.db = db
+
+        async for session in db.session():
+            seeded = await seed_sources(session)
+            if seeded:
+                import logging
+
+                logging.getLogger(__name__).info("Seeded %d sources", seeded)
+            break
+
         yield
         await db.dispose()
 

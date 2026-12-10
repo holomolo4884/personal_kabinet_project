@@ -43,3 +43,8 @@ class HabitError(DomainError):
 class NotFoundError(DomainError):
     code = "not_found"
     status_code = 404
+
+
+class NewsError(DomainError):
+    code = "news_error"
+    field = "news"
