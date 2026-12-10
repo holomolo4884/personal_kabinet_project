@@ -1,9 +1,30 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useNewsStore } from '../stores/news'
+import { useSessionStore } from '../stores/session'
 import TileShell from './TileShell.vue'
 
 const news = useNewsStore()
+const session = useSessionStore()
+
+// source_id -> отображаемое имя (имена берутся из bootstrap.sources)
+const sourceNames = computed(() => {
+  const map = new Map<string, string>()
+  for (const s of session.data?.sources ?? []) map.set(s.id, s.name)
+  return map
+})
+
+function sourceName(articleSourceId: string): string {
+  return sourceNames.value.get(articleSourceId) ?? articleSourceId
+}
+
+// Текущие интересы в человекочитаемых подписях (из bootstrap.interests)
+const interestsHint = computed(() => {
+  const labels = (session.data?.interests ?? [])
+    .filter((i) => news.interestsUsed.includes(i.tag))
+    .map((i) => i.label)
+  return labels.length ? labels.join(', ') : 'общая подборка (интересы не выбраны)'
+})
 
 const signalInProgress = ref<string | null>(null)
 
@@ -59,6 +80,9 @@ const isEmpty = computed(() => !news.loading && !news.articles.length)
 
     <!-- News list -->
     <div v-else class="space-y-3">
+      <p class="text-xs text-slate-500">
+        Подборка по интересам: <span class="text-slate-300">{{ interestsHint }}</span>
+      </p>
       <div
         v-for="article in news.articles"
         :key="article.id"
@@ -70,7 +94,7 @@ const isEmpty = computed(() => !news.loading && !news.articles.length)
             {{ article.title }}
           </h3>
           <span class="text-xs text-slate-500 whitespace-nowrap flex-shrink-0">
-            {{ article.source_name }}
+            {{ sourceName(article.source_id) }}
           </span>
         </div>
 

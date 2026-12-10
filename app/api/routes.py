@@ -14,6 +14,8 @@ from app.repositories import news as news_repo
 from app.repositories import profiles as repo
 from app.schemas.api import (
     BootstrapOut,
+    FunDayOut,
+    FunDrawIn,
     HabitCreate,
     HabitLogPut,
     HabitPatch,
@@ -27,6 +29,7 @@ from app.schemas.api import (
     SignalIn,
     SourceOut,
 )
+from app.services import entertainment as fun_svc
 from app.services import habits as habits_svc
 from app.services import news as news_svc
 from app.services import profile as svc
@@ -290,3 +293,30 @@ async def signal_news(
     """Принимает сигнал "interesting" или "not_interesting" и обновляет веса."""
     await news_svc.apply_signal(session, sid, article_id, payload.signal)
     return {"ok": True}
+
+
+@router.get("/fun/day")
+async def fun_day(
+    date: str | None = None,
+    sid: str = Depends(get_sid),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Гороскоп, установка дня и сохранённые результаты Таро/кубика для дня."""
+    profile = await repo.get_profile(db, sid)
+    today = today_in(profile.timezone)
+    day = parse_day(date, profile.selected_date)
+    return (await fun_svc.build_day(db, sid, day, today)).model_dump(mode="json")
+
+
+@router.post("/fun/draw")
+async def fun_draw(
+    payload: FunDrawIn,
+    sid: str = Depends(get_sid),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Явное действие: вытаскивание карты или бросок кубика (сохраняется на день)."""
+    profile = await repo.get_profile(db, sid)
+    today = today_in(profile.timezone)
+    # Pydantic уже валидировал дату — parse_day здесь только для строк query-параметров.
+    day = payload.date if payload.date is not None else profile.selected_date
+    return (await fun_svc.draw(db, sid, payload.kind, day, today)).model_dump(mode="json")

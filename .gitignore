@@ -12,3 +12,4 @@ node_modules/
 web/dist/
 coverage.xml
 .DS_Store
+pytest-of-Vladik/

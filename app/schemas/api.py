@@ -3,6 +3,10 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+# Алиас, чтобы поле с именем `date` (FunDrawIn) не затеняло тип `date`:
+# Pydantic вычисляет аннотации в namespace класса, где `date` уже равно дефолту None.
+Date = date
+
 ResetScope = Literal["deltas", "learning", "all"]
 
 
@@ -177,3 +181,32 @@ class ReorderIn(BaseModel):
 
 class SignalIn(BaseModel):
     signal: Literal["interesting", "not_interesting"]
+
+
+class TarotCardOut(BaseModel):
+    index: int
+    key: str
+    name_ru: str
+    emoji: str
+    meaning: str
+
+
+class HoroscopeOut(BaseModel):
+    sign: ZodiacOut | None
+    text: str
+
+
+class FunDayOut(BaseModel):
+    day: date
+    is_future: bool
+    horoscope: HoroscopeOut
+    setup: str
+    tarot_day: TarotCardOut | None
+    tarot_free: TarotCardOut | None
+    dice_face: int | None
+    disclaimer: str
+
+
+class FunDrawIn(BaseModel):
+    kind: Literal["tarot_day", "tarot_free", "dice"]
+    date: Date | None = None

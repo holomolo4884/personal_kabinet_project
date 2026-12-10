@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
 import { api } from '../api/client'
-import type { Article, BootstrapResponse } from '../types'
+import type { Article } from '../types'
 
 interface NewsState {
   articles: Article[]
+  interestsUsed: string[]
   loading: boolean
   error: string | null
 }
@@ -11,6 +12,7 @@ interface NewsState {
 export const useNewsStore = defineStore('news', {
   state: (): NewsState => ({
     articles: [],
+    interestsUsed: [],
     loading: false,
     error: null,
   }),
@@ -20,8 +22,9 @@ export const useNewsStore = defineStore('news', {
       this.loading = true
       this.error = null
       try {
-        const response: BootstrapResponse = await api.bootstrap()
-        this.articles = response.news.articles
+        const response = await api.news()
+        this.articles = response.articles
+        this.interestsUsed = response.interests_used ?? []
       } catch (err) {
         this.error = err instanceof Error ? err.message : 'Не удалось загрузить новости'
       } finally {

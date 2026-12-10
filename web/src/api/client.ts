@@ -37,7 +37,7 @@ export const api = {
     request<{ interests: import('../types').Interest[] }>('/interests', { method: 'PUT', body: JSON.stringify({ tags }) }),
   reset: (scope: 'deltas' | 'learning' | 'all') =>
     request<import('../types').Bootstrap>('/session/reset', { method: 'POST', body: JSON.stringify({ scope }) }),
-  day: (date?: string) => request<import('../types').Day>(`/day${date ? `?date=${date}` : ''}`),
+  day: (date?: string) => request<import('../types').Day>('/day' + (date ? `?date=${date}` : '')),
   history: (from: string, to: string) =>
     request<import('../types').History>(`/history?date_from=${from}&date_to=${to}`),
   createHabit: (payload: import('../types').HabitCreatePayload) =>
@@ -45,7 +45,8 @@ export const api = {
   deleteHabit: (id: number) => request<{ ok: boolean }>(`/habits/${id}`, { method: 'DELETE' }),
   setLog: (id: number, date: string, done: boolean) =>
     request<import('../types').Day>(`/habits/${id}/log`, {
-      method: 'PUT', body: JSON.stringify({ date, done }),
+      method: 'PUT',
+      body: JSON.stringify({ date, done }),
     }),
   signal: (articleId: number, signalType: 'interesting' | 'not_interesting') =>
     fetch(`/api/news/${articleId}/signal`, {
@@ -56,5 +57,12 @@ export const api = {
     }).then(async (r) => {
       if (!r.ok) throw new Error(`HTTP ${r.status}`)
       return r.json()
+    }),
+  news: () => request<import('../types').NewsResponse>('/news'),
+  funDay: (date?: string) => request<import('../types').FunDay>('/fun/day' + (date ? `?date=${date}` : '')),
+  funDraw: (kind: import('../types').FunKind, date?: string) =>
+    request<import('../types').FunDay>('/fun/draw', {
+      method: 'POST',
+      body: JSON.stringify({ kind, date: date ?? null }),
     }),
 }

@@ -48,3 +48,8 @@ class NotFoundError(DomainError):
 class NewsError(DomainError):
     code = "news_error"
     field = "news"
+
+
+class FunError(DomainError):
+    code = "fun_invalid"
+    field = "fun"

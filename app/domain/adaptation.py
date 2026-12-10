@@ -48,3 +48,36 @@ def effective_weight(priority: float, delta: float) -> float:
 
 def clamp_delta(value: float) -> float:
     return max(-DELTA_CLAMP, min(DELTA_CLAMP, value))
+
+
+@dataclass(frozen=True)
+class SignalConfig:
+    """Настройки для типа сигнала."""
+
+    name: str
+    weight_delta: float  # как меняется вес интереса
+    description: str
+
+
+SIGNALS = {
+    "interesting": SignalConfig(
+        name="Интересно",
+        weight_delta=0.15,
+        description="Увеличивает вес совпадающих тегов",
+    ),
+    "not_interesting": SignalConfig(
+        name="Не интересно",
+        weight_delta=-0.25,
+        description="Уменьшает вес совпадающих тегов",
+    ),
+    "hide": SignalConfig(
+        name="Скрыть источник",
+        weight_delta=-0.5,
+        description="Сильно понижает вес источника",
+    ),
+}
+
+
+def get_signal_config(signal_type: str) -> SignalConfig | None:
+    """Возвращает конфигурацию сигнала или None, если неизвестный тип."""
+    return SIGNALS.get(signal_type)

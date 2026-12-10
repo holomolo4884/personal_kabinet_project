@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import { onMounted, watch } from 'vue'
 import CalendarTile from './components/CalendarTile.vue'
+import EntertainmentTile from './components/EntertainmentTile.vue'
+import NewsTile from './components/NewsTile.vue'
 import HabitsTile from './components/HabitsTile.vue'
 import InterestsTile from './components/InterestsTile.vue'
 import ParamsTile from './components/ParamsTile.vue'
 import ProfileTile from './components/ProfileTile.vue'
+import { useFunStore } from './stores/fun'
 import { useHabitsStore } from './stores/habits'
 import { useSessionStore } from './stores/session'
 
 const session = useSessionStore()
 const habits = useHabitsStore()
+const fun = useFunStore()
 
 onMounted(async () => {
   await session.load()
   const p = session.profile
-  if (p) await habits.refresh(p.selected_date, p.today)
+  if (p) await Promise.all([habits.refresh(p.selected_date, p.today), fun.load(p.selected_date)])
 })
 
 watch(
@@ -23,7 +27,7 @@ watch(
     if (!next || next === prev) return
     const today = session.profile?.today ?? next
     habits.month = next.slice(0, 7)
-    await habits.refresh(next, today)
+    await Promise.all([habits.refresh(next, today), fun.load(next)])
   },
 )
 </script>
@@ -68,6 +72,8 @@ watch(
       <InterestsTile />
       <CalendarTile />
       <HabitsTile />
+      <EntertainmentTile />
+      <NewsTile />
       <ParamsTile />
     </div>
 
