@@ -7,7 +7,7 @@
 from datetime import date, datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from app.domain.errors import BirthDateError, TimezoneError
+from app.domain.errors import BirthDateError, DayError, TimezoneError
 
 MIN_BIRTH_DATE = date(1900, 1, 1)
 MAX_AGE_YEARS = 120
@@ -68,3 +68,13 @@ def next_birthday(birth: date, today: date) -> date:
 
 def days_until_birthday(birth: date, today: date) -> int:
     return (next_birthday(birth, today) - today).days
+
+
+def parse_day(raw: str | None, default: date) -> date:
+    """Разбор даты из query-параметра. Пустое значение = день по умолчанию."""
+    if raw is None or not raw.strip():
+        return default
+    try:
+        return date.fromisoformat(raw.strip())
+    except ValueError as exc:
+        raise DayError("Дата должна быть в формате ГГГГ-ММ-ДД", code="day_format") from exc

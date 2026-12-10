@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -6,18 +8,24 @@ from app.api.deps import get_db, get_settings_dep, get_sid, set_session_cookie
 from app.config import Settings
 from app.db import SCHEMA_VERSION
 from app.domain.adaptation import PARAM_RANGES, AdaptParams
+from app.domain.dates import parse_day, today_in
 from app.models import Source
 from app.repositories import profiles as repo
 from app.schemas.api import (
     BootstrapOut,
+    HabitCreate,
+    HabitLogPut,
+    HabitPatch,
     InterestsPut,
     LayoutPatch,
     MetaOut,
     ParamsOut,
     ProfilePatch,
+    ReorderIn,
     ResetIn,
     SourceOut,
 )
+from app.services import habits as habits_svc
 from app.services import profile as svc
 
 router = APIRouter(prefix="/api")
@@ -142,3 +150,83 @@ async def reset(
     new_sid, _ = await svc.resolve_session(db, settings, reuse)
     set_session_cookie(response, settings, new_sid)
     return await _bootstrap_payload(db, settings, new_sid)
+
+
+@router.get("/day")
+async def get_day(
+    date: str | None = None,
+    sid: str = Depends(get_sid),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    profile = await repo.get_profile(db, sid)
+    today = today_in(profile.timezone)
+    day = parse_day(date, profile.selected_date)
+    return (await habits_svc.build_day(db, sid, day, today)).model_dump(mode="json")
+
+
+@router.get("/history")
+async def get_history(
+    date_from: str | None = None,
+    date_to: str | None = None,
+    sid: str = Depends(get_sid),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    profile = await repo.get_profile(db, sid)
+    today = today_in(profile.timezone)
+    to = parse_day(date_to, profile.selected_date)
+    default_from = to - timedelta(days=habits_svc.DEFAULT_HISTORY_DAYS - 1)
+    start = parse_day(date_from, default_from)
+    return (await habits_svc.build_history(db, sid, start, to, today)).model_dump(mode="json")
+
+
+@router.post("/habits")
+async def create_habit(
+    payload: HabitCreate,
+    sid: str = Depends(get_sid),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    return {"id": await habits_svc.create_habit(db, sid, payload)}
+
+
+@router.post("/habits/reorder")
+async def reorder_habits(
+    payload: ReorderIn,
+    sid: str = Depends(get_sid),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    await habits_svc.reorder_habits(db, sid, payload.ids)
+    return {"ok": True}
+
+
+@router.patch("/habits/{habit_id}")
+async def patch_habit(
+    habit_id: int,
+    payload: HabitPatch,
+    sid: str = Depends(get_sid),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    await habits_svc.patch_habit(db, sid, habit_id, payload)
+    return {"ok": True}
+
+
+@router.delete("/habits/{habit_id}")
+async def delete_habit(
+    habit_id: int,
+    sid: str = Depends(get_sid),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    await habits_svc.delete_habit(db, sid, habit_id)
+    return {"ok": True}
+
+
+@router.put("/habits/{habit_id}/log")
+async def put_habit_log(
+    habit_id: int,
+    payload: HabitLogPut,
+    sid: str = Depends(get_sid),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    profile = await repo.get_profile(db, sid)
+    today = today_in(profile.timezone)
+    day = await habits_svc.set_log(db, sid, habit_id, payload.date, payload.done, today)
+    return day.model_dump(mode="json")

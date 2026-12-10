@@ -45,7 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.exception_handler(DomainError)
     async def domain_error_handler(_: Request, exc: DomainError) -> JSONResponse:
         return JSONResponse(
-            status_code=422,
+            status_code=exc.status_code,
             content={"detail": {"code": exc.code, "message": exc.message, "field": exc.field}},
         )
 

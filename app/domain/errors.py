@@ -4,6 +4,7 @@
 class DomainError(Exception):
     code: str = "domain_error"
     field: str | None = None
+    status_code: int = 422
 
     def __init__(self, message: str, *, code: str | None = None, field: str | None = None) -> None:
         super().__init__(message)
@@ -27,3 +28,18 @@ class TimezoneError(DomainError):
 class InterestError(DomainError):
     code = "interest_invalid"
     field = "interests"
+
+
+class DayError(DomainError):
+    code = "day_invalid"
+    field = "date"
+
+
+class HabitError(DomainError):
+    code = "habit_invalid"
+    field = "habit"
+
+
+class NotFoundError(DomainError):
+    code = "not_found"
+    status_code = 404

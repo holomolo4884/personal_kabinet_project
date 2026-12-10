@@ -20,3 +20,28 @@ export interface Source { id: string; name: string; lang: string; tags: string[]
 export interface Meta { app_name: string; version: string; news_mode: string; schema_version: string; disclaimers: Record<string, string>; demo: boolean }
 export interface Bootstrap { profile: Profile; interests: Interest[]; params: Params; sources: Source[]; meta: Meta }
 export interface ApiErrorDetail { code: string; message: string; field: string | null }
+
+export interface DayCell { day: string; scheduled: boolean; done: boolean; future: boolean }
+export interface HabitDay {
+  id: number; title: string; emoji: string; color: string
+  weekdays: number[]; schedule_label: string
+  scheduled: boolean; done: boolean
+  streak: number; best_streak: number
+  completed_30: number; scheduled_30: number; rate_30: number
+  recent: DayCell[]
+}
+export interface DaySummary { scheduled: number; done: number; rate: number }
+export interface Day {
+  selected_date: string
+  today: string
+  is_future: boolean
+  habits: HabitDay[]
+  summary: DaySummary
+}
+export interface HistoryCell { day: string; scheduled: number; done: number; future: boolean }
+export interface HabitStats {
+  id: number; title: string; emoji: string; color: string
+  completed: number; scheduled: number; rate: number; best_streak: number
+}
+export interface History { date_from: string; date_to: string; today: string; cells: HistoryCell[]; habits: HabitStats[] }
+export interface HabitCreatePayload { title: string; emoji: string; color: string; weekdays: number[] }

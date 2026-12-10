@@ -86,3 +86,90 @@ class BootstrapOut(BaseModel):
     params: ParamsOut
     sources: list[SourceOut]
     meta: MetaOut
+
+
+class DayCellOut(BaseModel):
+    day: date
+    scheduled: bool
+    done: bool
+    future: bool
+
+
+class HabitDayOut(BaseModel):
+    id: int
+    title: str
+    emoji: str
+    color: str
+    weekdays: list[int]
+    schedule_label: str
+    scheduled: bool
+    done: bool
+    streak: int
+    best_streak: int
+    completed_30: int
+    scheduled_30: int
+    rate_30: float
+    recent: list[DayCellOut]
+
+
+class DaySummaryOut(BaseModel):
+    scheduled: int
+    done: int
+    rate: float
+
+
+class DayOut(BaseModel):
+    selected_date: date
+    today: date
+    is_future: bool
+    habits: list[HabitDayOut]
+    summary: DaySummaryOut
+
+
+class HistoryCellOut(BaseModel):
+    day: date
+    scheduled: int
+    done: int
+    future: bool
+
+
+class HabitStatsOut(BaseModel):
+    id: int
+    title: str
+    emoji: str
+    color: str
+    completed: int
+    scheduled: int
+    rate: float
+    best_streak: int
+
+
+class HistoryOut(BaseModel):
+    date_from: date
+    date_to: date
+    today: date
+    cells: list[HistoryCellOut]
+    habits: list[HabitStatsOut]
+
+
+class HabitCreate(BaseModel):
+    title: str = Field(max_length=200)
+    emoji: str = "✅"
+    color: str = "emerald"
+    weekdays: list[int] = Field(default_factory=lambda: [0, 1, 2, 3, 4, 5, 6])
+
+
+class HabitPatch(BaseModel):
+    title: str | None = None
+    emoji: str | None = None
+    color: str | None = None
+    weekdays: list[int] | None = None
+
+
+class HabitLogPut(BaseModel):
+    date: date
+    done: bool = True
+
+
+class ReorderIn(BaseModel):
+    ids: list[int] = Field(default_factory=list)
