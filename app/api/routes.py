@@ -301,7 +301,7 @@ async def adaptation_events(
 ) -> dict:
     """Возвращает журнал событий адаптации (что и почему изменилось)."""
     from app.models import AdaptEvent
-    
+
     stmt = (
         select(AdaptEvent)
         .where(AdaptEvent.session_id == sid)

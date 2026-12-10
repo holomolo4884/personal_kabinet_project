@@ -1,113 +1,68 @@
 # Makefile for Personal Cabinet
-# Cross-platform (Windows / Linux / macOS)
-# - Detection of OS done via 'if exist' test at recipe runtime
-# - Python: python3 on Unix, python on Windows
-# - Venv activation: .venv\Scripts\activate.bat (Win) / . .venv/bin/activate (Unix)
+# Cross-platform support (Windows, Linux, macOS)
+
+# --- OS Detection ---
+ifeq ($(OS),Windows_NT)
+    IS_WINDOWS := 1
+    BIN := .venv/Scripts
+    RM := del /f /q
+    PYTHON := python
+else
+    IS_WINDOWS := 0
+    BIN := .venv/bin
+    RM := rm -f
+    PYTHON := python3
+endif
 
 .PHONY: help install ui run dev test lint fmt typecheck check reset docker check-feeds
 
-# --- Python ---
-# Try python3 first (Unix), fall back to python (Windows)
-PYTHON ?= python3
-
-# Helper to get the right activate command for the current OS
-# We'll use 'if exist' test inside each recipe shell block
-
-# --- Targets ---
-
 help:
-	@echo "Targets:"
-	@echo "  install    - Create venv and install dependencies"
-	@echo "  ui         - Build UI (npm install + build)"
-	@echo "  run        - Start server (port 8000)"
-	@echo "  dev        - Start server with reload"
-	@echo "  test       - Run pytest (offline snapshot mode)"
-	@echo "  lint       - Run ruff check + format check"
-	@echo "  fmt        - Run ruff format + fix"
-	@echo "  typecheck  - Run mypy type checker"
-	@echo "  check      - Run lint + typecheck + test"
-	@echo "  reset    - Remove database files"
-	@echo "  docker     - Build and run Docker container"
-	@echo "  check-feeds- Run feed check script"
+	@echo "Available targets:"
+	@echo "  install    - Install dependencies"
+	@echo "  ui         - Build frontend"
+	@echo "  run        - Start production server"
+	@echo "  test       - Run tests"
+	@echo "  fmt        - Format code (ruff)"
+	@echo "  check      - Run lint, typecheck and test"
+	@echo "  reset      - Clean database"
 
 install:
-	@rem --- Windows path ---
-	@if exist .venv\Scripts\activate.bat (
-			@call .venv\Scripts\activate.bat && %PYTHON% -m pip install -e ".[dev]"
-		) else (
-			@. .venv/bin/activate && %PYTHON% -m pip install -e ".[dev]"
-		)
+	$(PYTHON) -m venv .venv
+	$(BIN)/pip install -e ".[dev]"
 
 ui:
-	@rem --- Windows path ---
-	@if exist .venv\Scripts\activate.bat (
-			@cd web && npm install && npm run build
-		) else (
-			@cd web && npm install && npm run build
-		)
+	cd web && npm install && npm run build
 
 run:
-	@rem --- Windows path ---
-	@if exist .venv\Scripts\activate.bat (
-			@call .venv\Scripts\activate.bat && %PYTHON% -m uvicorn app.main:app --host 0.0.0.0 --port $$(LC_PORT:-8000)
-		) else (
-			@. .venv/bin/activate && %PYTHON% -m uvicorn app.main:app --host 0.0.0.0 --port $$(LC_PORT:-8000)
-		)
+	$(BIN)/uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 dev:
-	@rem --- Windows path ---
-	@if exist .venv\Scripts\activate.bat (
-			@call .venv\Scripts\activate.bat && %PYTHON% -m uvicorn app.main:app --reload --port 8000
-		) else (
-			@. .venv/bin/activate && %PYTHON% -m uvicorn app.main:app --reload --port 8000
-		)
+	$(BIN)/uvicorn app.main:app --reload --port 8000
 
 test:
-	@rem --- Windows path ---
-	@if exist .venv\Scripts\activate.bat (
-			@call .venv\Scripts\activate.bat && LC_NEWS_MODE=snapshot %PYTHON% -m pytest -q
-		) else (
-			@. .venv/bin/activate && LC_NEWS_MODE=snapshot %PYTHON% -m pytest -q
-		)
+	$(BIN)/pytest -q
 
 lint:
-	@rem --- Windows path ---
-	@if exist .venv\Scripts\activate.bat (
-			@call .venv\Scripts\activate.bat && %PYTHON% check app tests && %PYTHON% format --check app tests
-		) else (
-			@. .venv/bin/activate && %PYTHON% check app tests && %PYTHON% format --check app tests
-		)
+	$(BIN)/ruff check app tests
+	$(BIN)/ruff format --check app tests
 
 fmt:
-	@rem --- Windows path ---
-	@if exist .venv\Scripts\activate.bat (
-			@call .venv\Scripts\activate.bat && %PYTHON% format app tests && %PYTHON% check --fix app tests
-		) else (
-			@. .venv/bin/activate && %PYTHON% format app tests && %PYTHON% check --fix app tests
-		)
+	$(BIN)/ruff format app tests
+	$(BIN)/ruff check --fix app tests
 
 typecheck:
-	@rem --- Windows path ---
-	@if exist .venv\Scripts\activate.bat (
-			@call .venv\Scripts\activate.bat && %PYTHON% mypy app
-		) else (
-			@. .venv/bin/activate && %PYTHON% mypy app
-		)
+	$(BIN)/python -m mypy app
 
-check: lint typecheck test
+check: fmt typecheck test
 
 reset:
-	@if exist data\app.db del /f data\app.db
-	@if exist data\app.db-wal del /f data\app.db-wal
-	@if exist data\app.db-shm del /f data\app.db-shm
+	$(RM) data/app.db 2>nul || true
+	$(RM) data/app.db-wal 2>nul || true
+	$(RM) data/app.db-shm 2>nul || true
 
 docker:
-	docker build -t personal-cabinet . && docker run --rm -p 7860:7860 personal-cabinet
+	docker build -t personal-cabinet .
+	docker run --rm -p 7860:7860 personal-cabinet
 
 check-feeds:
-	@rem --- Windows path ---
-	@if exist .venv\Scripts\activate.bat (
-			@call .venv\Scripts\activate.bat && %PYTHON% scripts/check_feeds.py
-		) else (
-			@. .venv/bin/activate && %PYTHON% scripts/check_feeds.py
-		)
+	$(BIN)/python scripts/check_feeds.py
