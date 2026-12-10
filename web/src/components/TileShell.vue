@@ -18,8 +18,8 @@ const spanClass = computed(() => SPANS[props.span] ?? 'sm:col-span-4')
 <template>
   <section :class="['tile', 'col-span-1', spanClass]">
     <header class="mb-4 flex items-baseline justify-between gap-3">
-      <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">{{ title }}</h2>
-      <span v-if="hint" class="text-xs text-slate-500">{{ hint }}</span>
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-300">{{ title }}</h2>
+      <span v-if="hint" class="text-xs text-zinc-500">{{ hint }}</span>
     </header>
     <slot />
   </section>

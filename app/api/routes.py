@@ -246,7 +246,7 @@ async def get_news(
     """Возвращает ранжированные новости с объяснениями."""
     interests_list = await repo.list_interests(db, sid)
     interests = {i.tag for i in interests_list}
-    articles = await news_svc.list_news(db, interests=interests, lang="ru", limit=20)
+    articles = await news_svc.list_news(db, sid=sid, interests=interests, lang="ru", limit=20)
     return {"articles": articles, "interests_used": list(interests)}
 
 
@@ -293,6 +293,30 @@ async def signal_news(
     """Принимает сигнал "interesting" или "not_interesting" и обновляет веса."""
     await news_svc.apply_signal(session, sid, article_id, payload.signal)
     return {"ok": True}
+
+
+@router.get("/adaptation/events")
+async def adaptation_events(
+    sid: str = Depends(get_sid),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Возвращает журнал событий адаптации (что и почему изменилось)."""
+    from app.models import AdaptEvent
+    stmt = select(AdaptEvent).where(AdaptEvent.session_id == sid).order_by(AdaptEvent.created_at.desc()).limit(20)
+    events = list(await db.scalars(stmt))
+    return {
+        "events": [
+            {
+                "id": e.id,
+                "signal": e.signal,
+                "article_title": e.article_title,
+                "changes": e.changes,
+                "reason": e.reason,
+                "created_at": e.created_at.isoformat(),
+            }
+            for e in events
+        ]
+    }
 
 
 @router.get("/fun/day")

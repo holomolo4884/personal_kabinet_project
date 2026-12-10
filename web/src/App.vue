@@ -3,6 +3,7 @@ import { onMounted, watch } from 'vue'
 import CalendarTile from './components/CalendarTile.vue'
 import EntertainmentTile from './components/EntertainmentTile.vue'
 import NewsTile from './components/NewsTile.vue'
+import AdaptationPanel from './components/AdaptationPanel.vue'
 import HabitsTile from './components/HabitsTile.vue'
 import InterestsTile from './components/InterestsTile.vue'
 import ParamsTile from './components/ParamsTile.vue'
@@ -37,13 +38,13 @@ watch(
     <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-2xl font-semibold tracking-tight">Личный кабинет</h1>
-        <p class="text-sm text-slate-400">Привычки, календарь, развлечения и новости</p>
+        <p class="text-sm text-zinc-500">Привычки, календарь, развлечения и новости</p>
       </div>
       <div v-if="session.data" class="flex items-center gap-2 text-xs">
-        <span class="rounded-full bg-ink-800 px-3 py-1 text-slate-400">
+        <span class="rounded-full bg-white px-3 py-1 text-zinc-500">
           новости: {{ session.data.meta.news_mode }}
         </span>
-        <span class="rounded-full bg-ink-800 px-3 py-1 text-slate-500">
+        <span class="rounded-full bg-white px-3 py-1 text-zinc-500">
           v{{ session.data.meta.version }}
         </span>
       </div>
@@ -61,7 +62,7 @@ watch(
     </div>
 
     <div v-else-if="session.error" class="tile border-rose-500/40">
-      <p class="text-sm text-rose-300">{{ session.error }}</p>
+      <p class="text-sm text-rose-400">{{ session.error }}</p>
       <button class="mt-3 rounded-lg bg-accent px-3 py-1.5 text-sm text-ink-950" @click="session.load()">
         Повторить
       </button>
@@ -74,10 +75,11 @@ watch(
       <HabitsTile />
       <EntertainmentTile />
       <NewsTile />
+      <AdaptationPanel />
       <ParamsTile />
     </div>
 
-    <footer class="mt-8 space-y-1 text-[11px] leading-relaxed text-slate-500">
+    <footer class="mt-8 space-y-1 text-[11px] leading-relaxed text-zinc-500">
       <p>{{ session.data?.meta.disclaimers.entertainment }}</p>
       <p>{{ session.data?.meta.disclaimers.news }}</p>
     </footer>

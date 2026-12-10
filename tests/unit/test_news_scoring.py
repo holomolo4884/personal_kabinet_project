@@ -106,3 +106,29 @@ def test_reasons_explain_choices():
 
     assert len(reasons) > 0
     assert any("python" in r.lower() for r in reasons)
+
+
+def test_score_deltas_influence():
+    """Обученные дельты влияют на финальный скор."""
+    now = datetime.now(UTC)
+    article = Article(
+        id=1,
+        title="Test",
+        summary="",
+        url="http://example.com",
+        source_id="test",
+        published_at=now,
+        tags=["python"],
+        url_hash="hash1",
+        matched={},
+        fetched_at=now,
+    )
+    
+    interests = {"python"}
+    
+    score_no_delta, _ = _score_article(article, interests, now, deltas={})
+    score_with_pos_delta, _ = _score_article(article, interests, now, deltas={"python": 0.5})
+    score_with_neg_delta, _ = _score_article(article, interests, now, deltas={"python": -0.5})
+    
+    assert score_with_pos_delta > score_no_delta
+    assert score_with_neg_delta < score_no_delta

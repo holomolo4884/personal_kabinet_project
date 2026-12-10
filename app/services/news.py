@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.clients.rss import fetch_feed
 from app.models import Article, Source
 from app.repositories import news as news_repo
+from app.repositories import profiles as profile_repo
 from app.repositories.interests import update_weight
 from app.seed import load_fixtures
 
@@ -115,6 +116,7 @@ async def _load_snapshots(db: AsyncSession, sources: list[Source]) -> dict[str, 
 async def list_news(
     db: AsyncSession,
     *,
+    sid: str,
     interests: set[str],
     lang: str = "ru",
     limit: int = 20,
@@ -124,11 +126,14 @@ async def list_news(
     if not articles:
         return []
 
-    # Простое ранжирование: релевантность интересам + свежесть
+    # Читаем обученные веса
+    deltas = {d.key: d.delta for d in await profile_repo.list_deltas(db, sid) if d.key_type == "tag"}
+    
+    # Простое ранжирование
     now = datetime.now(UTC)
     scored: list[tuple[float, Article, list[str]]] = []
     for article in articles:
-        score, reasons = _score_article(article, interests, now)
+        score, reasons = _score_article(article, interests, now, deltas)
         scored.append((score, article, reasons))
 
     scored.sort(key=lambda x: x[0], reverse=True)
@@ -148,32 +153,34 @@ async def list_news(
     ]
 
 
-def _score_article(article: Article, interests: set[str], now: datetime) -> tuple[float, list[str]]:
-    """Простой скоринг: пересечение тегов с интересами + свежесть.
-
-    Возвращает (score, reasons) — список объяснений для UI.
-    """
+def _score_article(
+    article: Article,
+    interests: set[str],
+    now: datetime,
+    deltas: dict[str, float] | None = None,
+) -> tuple[float, list[str]]:
+    """Скоринг: Приоры + Обученные дельты + Свежесть."""
     score = 0.0
     reasons: list[str] = []
+    deltas = deltas or {}
 
-    # Релевантность интересам
     article_tags = set(article.tags or [])
-    matched = article_tags & interests
-    if matched:
-        score += len(matched) * 2.0
-        reasons.append(f"Совпадает с интересами: {', '.join(sorted(matched))}")
+    
+    # Релевантность интересам (база + обучение)
+    for tag in article_tags:
+        if tag in interests:
+            delta = deltas.get(tag, 0.0)
+            weight = 1.0 + delta
+            score += weight * 2.0
+            reasons.append(f"Интерес '{tag}' (вес: {weight:.2f})")
 
-    # Свежесть: экспоненциальное затухание, полупериод 24 часа
+    # Свежесть
     published = _ensure_aware(article.published_at)
     age_hours = (now - published).total_seconds() / 3600
     freshness = 2.0 ** (-age_hours / 24.0)
     score += freshness * 3.0
     if freshness > 0.5:
         reasons.append("Свежая публикация")
-
-    # Базовый бонус за наличие тегов
-    if article_tags:
-        score += 0.5
 
     return score, reasons
 
@@ -207,20 +214,30 @@ async def apply_signal(
     article_id: int,
     signal_type: str,
 ) -> None:
-    """Обрабатывает сигнал и обновляет веса интересов пользователя."""
+    """Обрабатывает сигнал и обновляет веса интересов пользователя с записью в AdaptEvent."""
+    from app.models import AdaptEvent
     from app.repositories.interests import update_weight
 
-    # Получаем статью
     article = await db.get(Article, article_id)
     if not article:
         raise ValueError("Article not found")
 
-    # Определяем дельту
     delta = 0.15 if signal_type == "interesting" else -0.25
+    changes = []
 
-    # Обновляем веса для тегов статьи
     if article.tags:
         for tag in article.tags:
             await update_weight(db, session_id, tag, delta)
+            changes.append({"tag": tag, "delta": delta})
 
+    # Записываем в журнал адаптации
+    event = AdaptEvent(
+        session_id=session_id,
+        signal=signal_type,
+        article_id=article.id,
+        article_title=article.title,
+        changes=changes,
+        reason=f"Пользователь отметил статью как '{signal_type}'",
+    )
+    db.add(event)
     await db.commit()

@@ -18,16 +18,16 @@ async function save() {
   <TileShell title="Профиль" :span="4">
     <div class="space-y-3">
       <label class="block">
-        <span class="mb-1 block text-xs text-slate-400">Имя</span>
+        <span class="mb-1 block text-xs text-zinc-500">Имя</span>
         <input v-model="name" maxlength="60"
-          class="w-full rounded-lg border border-white/10 bg-ink-900 px-3 py-2 text-sm outline-none focus:border-accent" />
+          class="w-full rounded-lg border border-white/5 bg-ink-950 px-3 py-2 text-sm outline-none focus:border-accent" />
       </label>
 
       <label class="block">
-        <span class="mb-1 block text-xs text-slate-400">Дата рождения</span>
+        <span class="mb-1 block text-xs text-zinc-500">Дата рождения</span>
         <input v-model="birth" type="date" :max="store.profile?.today"
-          class="w-full rounded-lg border bg-ink-900 px-3 py-2 text-sm outline-none focus:border-accent"
-          :class="store.fieldError?.field === 'birth_date' ? 'border-rose-500' : 'border-white/10'" />
+          class="w-full rounded-lg border bg-ink-950 px-3 py-2 text-sm outline-none focus:border-accent"
+          :class="store.fieldError?.field === 'birth_date' ? 'border-rose-500' : 'border-white/5'" />
       </label>
 
       <p v-if="store.fieldError?.field === 'birth_date'" class="text-xs text-rose-400" role="alert">
@@ -40,20 +40,20 @@ async function save() {
       </button>
 
       <div v-if="store.profile && store.profile.age !== null" class="grid grid-cols-2 gap-2 pt-2">
-        <div class="rounded-lg bg-ink-900 p-3">
+        <div class="rounded-lg bg-ink-950 p-3">
           <div class="text-2xl font-semibold">{{ store.profile?.age }}</div>
-          <div class="text-xs text-slate-400">полных лет</div>
+          <div class="text-xs text-zinc-500">полных лет</div>
         </div>
-        <div class="rounded-lg bg-ink-900 p-3">
+        <div class="rounded-lg bg-ink-950 p-3">
           <div class="text-2xl">{{ store.profile?.zodiac?.emoji }}</div>
-          <div class="text-xs text-slate-400">{{ store.profile?.zodiac?.name_ru }}</div>
+          <div class="text-xs text-zinc-500">{{ store.profile?.zodiac?.name_ru }}</div>
         </div>
       </div>
-      <p v-else class="rounded-lg bg-ink-900 p-3 text-xs text-slate-400">
+      <p v-else class="rounded-lg bg-ink-950 p-3 text-xs text-zinc-500">
         Укажите дату рождения — рассчитаем возраст и знак зодиака.
       </p>
 
-      <p v-if="store.profile?.zodiac" class="text-[11px] leading-snug text-slate-500">
+      <p v-if="store.profile?.zodiac" class="text-[11px] leading-snug text-zinc-500">
         Знак зодиака — развлекательный элемент ({{ store.profile.zodiac.period_ru }}).
       </p>
     </div>

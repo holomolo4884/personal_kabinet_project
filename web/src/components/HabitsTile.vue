@@ -39,9 +39,9 @@ async function submit() {
 }
 
 function stripClass(cell: { scheduled: boolean; done: boolean; future: boolean }, h: HabitDay) {
-  if (cell.future) return 'bg-ink-900/40'
+  if (cell.future) return 'bg-ink-950/40'
   if (cell.done) return COLOR_DOT[h.color]
-  return cell.scheduled ? 'bg-white/15' : 'bg-ink-900'
+  return cell.scheduled ? 'bg-white/15' : 'bg-ink-950'
 }
 </script>
 
@@ -51,12 +51,12 @@ function stripClass(cell: { scheduled: boolean; done: boolean; future: boolean }
       <!-- Форма -->
       <div class="space-y-3 lg:col-span-1">
         <label class="block">
-          <span class="mb-1 block text-xs text-slate-400">Новая привычка</span>
+          <span class="mb-1 block text-xs text-zinc-500">Новая привычка</span>
           <input
             v-model="title"
             placeholder="Например, зарядка"
-            class="w-full rounded-lg border bg-ink-900 px-3 py-2 text-sm outline-none focus:border-accent"
-            :class="habits.fieldError?.field === 'title' ? 'border-rose-500' : 'border-white/10'"
+            class="w-full rounded-lg border bg-ink-950 px-3 py-2 text-sm outline-none focus:border-accent"
+            :class="habits.fieldError?.field === 'title' ? 'border-rose-500' : 'border-white/5'"
             @keyup.enter="submit"
           />
         </label>
@@ -68,7 +68,7 @@ function stripClass(cell: { scheduled: boolean; done: boolean; future: boolean }
           <input
             v-model="emoji"
             maxlength="8"
-            class="w-16 rounded-lg border border-white/10 bg-ink-900 px-2 py-2 text-center text-sm"
+            class="w-16 rounded-lg border border-white/5 bg-ink-950 px-2 py-2 text-center text-sm"
           />
           <div class="flex gap-1.5">
             <button
@@ -89,7 +89,7 @@ function stripClass(cell: { scheduled: boolean; done: boolean; future: boolean }
           <button
             v-for="p in presets"
             :key="p.label"
-            class="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-slate-400 hover:border-accent"
+            class="rounded-full border border-white/5 px-2.5 py-1 text-[11px] text-zinc-500 hover:border-accent"
             @click="weekdays = [...p.days]"
           >
             {{ p.label }}
@@ -101,7 +101,7 @@ function stripClass(cell: { scheduled: boolean; done: boolean; future: boolean }
             v-for="(w, i) in WEEKDAYS"
             :key="w"
             class="rounded-md py-1 text-[11px] transition"
-            :class="weekdays.includes(i) ? 'bg-accent/25 text-accent-soft' : 'bg-ink-900 text-slate-500'"
+            :class="weekdays.includes(i) ? 'bg-accent/25 text-accent-soft' : 'bg-ink-950 text-zinc-500'"
             @click="toggleWeekday(i)"
           >
             {{ w }}
@@ -120,19 +120,19 @@ function stripClass(cell: { scheduled: boolean; done: boolean; future: boolean }
       <!-- Список -->
       <div class="lg:col-span-2">
         <div v-if="habits.loadingDay && !habits.day" class="space-y-2">
-          <div v-for="n in 3" :key="n" class="h-16 animate-pulse rounded-lg bg-ink-900" />
+          <div v-for="n in 3" :key="n" class="h-16 animate-pulse rounded-lg bg-ink-950" />
         </div>
 
         <div v-else-if="habits.error" class="rounded-lg border border-rose-500/40 p-4">
-          <p class="text-sm text-rose-300">{{ habits.error }}</p>
+          <p class="text-sm text-rose-400">{{ habits.error }}</p>
         </div>
 
         <div
           v-else-if="!habits.day?.habits.length"
           class="rounded-lg border border-dashed border-white/15 p-6 text-center"
         >
-          <p class="text-sm text-slate-300">Привычек пока нет</p>
-          <p class="mt-1 text-xs text-slate-500">
+          <p class="text-sm text-zinc-300">Привычек пока нет</p>
+          <p class="mt-1 text-xs text-zinc-500">
             Создайте первую слева — отметки будут привязаны к выбранному дню.
           </p>
         </div>
@@ -149,7 +149,7 @@ function stripClass(cell: { scheduled: boolean; done: boolean; future: boolean }
             <li
               v-for="h in [...habits.scheduledHabits, ...habits.bonusHabits]"
               :key="h.id"
-              class="rounded-lg bg-ink-900 p-3"
+              class="rounded-lg bg-ink-950 p-3"
               :class="h.scheduled ? '' : 'opacity-60'"
             >
               <div class="flex items-start gap-3">
@@ -166,8 +166,8 @@ function stripClass(cell: { scheduled: boolean; done: boolean; future: boolean }
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-baseline gap-2">
                     <span class="truncate text-sm font-medium">{{ h.emoji }} {{ h.title }}</span>
-                    <span class="text-[11px] text-slate-500">{{ h.schedule_label }}</span>
-                    <span v-if="!h.scheduled" class="text-[11px] text-slate-500">· не по расписанию</span>
+                    <span class="text-[11px] text-zinc-500">{{ h.schedule_label }}</span>
+                    <span v-if="!h.scheduled" class="text-[11px] text-zinc-500">· не по расписанию</span>
                     <span v-if="h.streak > 0" class="text-[11px] text-amber-300">🔥 {{ h.streak }}</span>
                   </div>
 
@@ -181,7 +181,7 @@ function stripClass(cell: { scheduled: boolean; done: boolean; future: boolean }
                         :class="stripClass(c, h)"
                       />
                     </div>
-                    <span class="text-[11px] tabular-nums text-slate-500">
+                    <span class="text-[11px] tabular-nums text-zinc-500">
                       {{ h.completed_30 }}/{{ h.scheduled_30 }} за 30 дней ·
                       рекорд {{ h.best_streak }}
                     </span>
@@ -190,17 +190,17 @@ function stripClass(cell: { scheduled: boolean; done: boolean; future: boolean }
 
                 <button
                   v-if="confirmId !== h.id"
-                  class="shrink-0 text-xs text-slate-500 hover:text-rose-300"
+                  class="shrink-0 text-xs text-zinc-500 hover:text-rose-400"
                   @click="confirmId = h.id"
                 >
                   Удалить
                 </button>
                 <div v-else class="shrink-0 text-right">
-                  <p class="mb-1 text-[10px] text-rose-300">Вместе с историей?</p>
-                  <button class="text-xs text-rose-300 underline" @click="habits.remove(h.id); confirmId = null">
+                  <p class="mb-1 text-[10px] text-rose-400">Вместе с историей?</p>
+                  <button class="text-xs text-rose-400 underline" @click="habits.remove(h.id); confirmId = null">
                     Да
                   </button>
-                  <button class="ml-2 text-xs text-slate-400" @click="confirmId = null">Нет</button>
+                  <button class="ml-2 text-xs text-zinc-500" @click="confirmId = null">Нет</button>
                 </div>
               </div>
             </li>

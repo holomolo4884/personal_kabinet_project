@@ -26,7 +26,7 @@ const grid = computed(() => {
       inMonth: iso.slice(0, 7) === habits.month,
       isToday: iso === today.value,
       isSelected: iso === anchor.value,
-      heat: cell ? heatClass(cell.scheduled, cell.done, cell.future) : 'bg-ink-900',
+      heat: cell ? heatClass(cell.scheduled, cell.done, cell.future) : 'bg-ink-950',
       title: cell ? `${dayLabel(iso)}: ${cell.done} из ${cell.scheduled}` : dayLabel(iso),
     }
   })
@@ -51,15 +51,15 @@ function goToday() {
 
 <template>
   <TileShell title="Календарь" hint="выбор дня" :span="4">
-    <div v-if="!session.profile" class="h-64 animate-pulse rounded-lg bg-ink-900" />
+    <div v-if="!session.profile" class="h-64 animate-pulse rounded-lg bg-ink-950" />
     <template v-else>
       <div class="mb-3 flex items-center justify-between gap-2">
-        <button class="rounded-lg bg-ink-900 px-2.5 py-1 hover:bg-ink-700" @click="move(-1)">←</button>
+        <button class="rounded-lg bg-ink-950 px-2.5 py-1 hover:bg-ink-700" @click="move(-1)">←</button>
         <span class="text-sm font-medium">{{ monthLabel(habits.month) }}</span>
-        <button class="rounded-lg bg-ink-900 px-2.5 py-1 hover:bg-ink-700" @click="move(1)">→</button>
+        <button class="rounded-lg bg-ink-950 px-2.5 py-1 hover:bg-ink-700" @click="move(1)">→</button>
       </div>
 
-      <div class="mb-1 grid grid-cols-7 gap-1 text-center text-[10px] text-slate-500">
+      <div class="mb-1 grid grid-cols-7 gap-1 text-center text-[10px] text-zinc-500">
         <span v-for="w in WEEKDAYS" :key="w">{{ w }}</span>
       </div>
 
@@ -71,7 +71,7 @@ function goToday() {
           class="relative aspect-square rounded-md text-[11px] transition"
           :class="[
             c.heat,
-            c.inMonth ? 'text-slate-200' : 'text-slate-600',
+            c.inMonth ? 'text-slate-200' : 'text-zinc-300',
             c.isSelected ? 'ring-2 ring-accent' : 'hover:ring-1 hover:ring-white/25',
           ]"
           @click="pick(c.iso)"
@@ -85,17 +85,17 @@ function goToday() {
       </div>
 
       <button
-        class="mt-3 w-full rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-400 hover:border-accent"
+        class="mt-3 w-full rounded-lg border border-white/5 px-3 py-1.5 text-xs text-zinc-500 hover:border-accent"
         @click="goToday"
       >
         Сегодня · {{ dayLabel(today) }}
       </button>
 
-      <div class="mt-4 border-t border-white/10 pt-4">
+      <div class="mt-4 border-t border-white/5 pt-4">
         <HeatmapStrip :cells="habits.history?.cells ?? []" :today="today" />
       </div>
 
-      <p v-if="habits.day" class="mt-3 text-xs text-slate-400">
+      <p v-if="habits.day" class="mt-3 text-xs text-zinc-500">
         {{ dayLabel(habits.day.selected_date) }}: выполнено {{ habits.day.summary.done }}
         из {{ habits.day.summary.scheduled }} по расписанию
       </p>

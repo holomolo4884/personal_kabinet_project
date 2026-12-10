@@ -43,4 +43,4 @@ async def update_weight(db: AsyncSession, session_id: str, tag: str, delta: floa
         # Обновляем существующую
         row.delta += delta
 
-    await db.commit()
+    await db.flush()

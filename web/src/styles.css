@@ -1,22 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink-950: #070b16;
-  --color-ink-900: #0b1120;
-  --color-ink-800: #131c31;
-  --color-ink-700: #1e293f;
-  --color-accent: #a78bfa;
-  --color-accent-soft: #c4b5fd;
+  --color-ink-950: #09090b;
+  --color-ink-900: #18181b;
+  --color-ink-800: #27272a;
+  --color-ink-700: #3f3f46;
+  --color-accent: #f59e0b;
+  --color-accent-soft: #fbbf24;
 }
 
 html, body, #app { height: 100%; }
 body {
-  background: radial-gradient(1200px 600px at 15% -10%, #1b2545 0%, var(--color-ink-950) 55%);
-  color: #e2e8f0;
-  font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  background-color: #09090b;
+  color: #e4e4e7;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 @utility tile {
-  @apply rounded-2xl border border-white/10 bg-ink-800/70 backdrop-blur
-         shadow-lg shadow-black/20 p-5 transition-colors;
+  @apply rounded-2xl border border-white/5 bg-ink-900 backdrop-blur-md
+         shadow-lg shadow-black/50 p-5 transition-all duration-300;
+}
+
+@utility hover-glow {
+  @apply transition-all duration-300 hover:shadow-[0_0_15px_-3px_rgba(245,158,11,0.3)] hover:border-accent/30;
 }

@@ -17,8 +17,8 @@ const heat = computed(() => {
 <template>
   <div>
     <div class="mb-2 flex items-baseline justify-between">
-      <span class="text-xs text-slate-400">Последние 120 дней</span>
-      <span class="text-[10px] text-slate-500">меньше → больше</span>
+      <span class="text-xs text-zinc-500">Последние 120 дней</span>
+      <span class="text-[10px] text-zinc-500">меньше → больше</span>
     </div>
     <div class="grid grid-flow-col grid-rows-7 gap-[3px] overflow-x-auto pb-1">
       <div v-for="n in heat.pad" :key="`pad-${n}`" class="h-3 w-3" />
