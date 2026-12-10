@@ -95,11 +95,9 @@ async def list_articles(
         from datetime import UTC, datetime, timedelta
 
         cutoff = datetime.now(UTC) - timedelta(days=since_days)
-        stmt = stmt.where(Article.published_at >= cutoff)
-    if tags:
-        # SQLite JSON: ищем пересечение массивов тегов статьи и запрошенных.
-        # Для простоты и объяснимости: берём больше и фильтруем в Python.
-        pass
+        # SQLite сравнивает naive с aware через ISO-строки, поэтому приводим cutoff к naive
+        cutoff_naive = cutoff.replace(tzinfo=None)
+        stmt = stmt.where(Article.published_at >= cutoff_naive)
     stmt = stmt.limit(limit * 3 if tags else limit)
     rows = list(await db.scalars(stmt))
     rows = [a for a in rows if set(a.tags or []) & tags][:limit] if tags else rows[:limit]

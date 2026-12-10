@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -10,7 +11,9 @@ from app.api.routes import router
 from app.config import Settings, get_settings
 from app.db import Database
 from app.domain.errors import DomainError
+from app.repositories import news as news_repo
 from app.seed import seed_sources
+from app.services import news as news_svc
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -38,13 +41,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         await db.create_all()
         app.state.db = db
 
-        async for session in db.session():
-            seeded = await seed_sources(session)
-            if seeded:
-                import logging
+        try:
+            async for session in db.session():
+                seeded = await seed_sources(session)
+                if seeded:
+                    logging.getLogger(__name__).info("Seeded %d sources", seeded)
 
-                logging.getLogger(__name__).info("Seeded %d sources", seeded)
-            break
+                # Сидирование новостей
+                count = await news_repo.count_articles(session)
+                if count == 0:
+                    stats = await news_svc.fetch_and_cache(session, mode=settings.news_mode)
+                    logging.getLogger(__name__).info("Seeded news: %s", stats)
+                break
+        except Exception as exc:
+            logging.getLogger(__name__).exception("Lifespan error: %s", exc)
 
         yield
         await db.dispose()

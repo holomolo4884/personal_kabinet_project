@@ -1,6 +1,6 @@
 {
   "source_id": "dtf",
-  "fetched_at": "2026-12-10T09:58:10.276549+00:00",
+  "fetched_at": "2026-12-10T10:44:48.148747+00:00",
   "articles": [
     {
       "url": "https://dtf.ru/games/5464340-treyler-i-skrinshoty-remeyka-knights-of-the-old-republic-ot-saber?from=rss",
@@ -27,6 +27,18 @@
       ]
     },
     {
+      "url": "https://dtf.ru/cinema/5464567-robert-pattinson-o-shutkakh-o-svoei-karee-i-rolakh-v-kino?from=rss",
+      "title": "Роберт Паттинсон о шутках, что он отбирает работу у других актёров: «Таких ролей не так уж много, несколько мелких, буквально пара крошек»",
+      "summary": "Он также признался, что пока не может осмыслить всё происходящее с его карьерой в 2026 году.",
+      "published_at": "2026-12-10T01:32:11+00:00",
+      "lang": "ru",
+      "tags": [
+        "games",
+        "cinema",
+        "tech"
+      ]
+    },
+    {
       "url": "https://dtf.ru/cinema/5464346-duna-3-nizkiy-reyting-na-rotten-tomatoes?from=rss",
       "title": "«Дюна 3» получила 76% одобрения на Rotten Tomatoes — это самая низкая оценка для трилогии Дени Вильнёва",
       "summary": "Режиссёр прощается с франшизой на неровной ноте.",
@@ -39,10 +51,10 @@
       ]
     },
     {
-      "url": "https://dtf.ru/cinema/5464567-robert-pattinson-o-shutkakh-o-svoei-karee-i-rolakh-v-kino?from=rss",
-      "title": "Роберт Паттинсон о шутках, что он отбирает работу у других актёров: «Таких ролей не так уж много, несколько мелких, буквально пара крошек»",
-      "summary": "Он также признался, что пока не может осмыслить всё происходящее с его карьерой в 2026 году.",
-      "published_at": "2026-12-10T01:32:11+00:00",
+      "url": "https://dtf.ru/games/5464678-problemy-marvel-tokon-fighting-souls?from=rss",
+      "title": "В декабре онлайн Marvel Tōkon: Fighting Souls в Steam начал стабильно падать ниже 100 одновременных игроков",
+      "summary": "Файтинг так и не выбрался из «смешанного» рейтинга.",
+      "published_at": "2026-12-10T02:42:12+00:00",
       "lang": "ru",
       "tags": [
         "games",
@@ -75,10 +87,10 @@
       ]
     },
     {
-      "url": "https://dtf.ru/games/5464678-problemy-marvel-tokon-fighting-souls?from=rss",
-      "title": "В декабре онлайн Marvel Tōkon: Fighting Souls в Steam начал стабильно падать ниже 100 одновременных игроков",
-      "summary": "Файтинг так и не выбрался из «смешанного» рейтинга.",
-      "published_at": "2026-12-10T02:42:12+00:00",
+      "url": "https://dtf.ru/gameindustry/5464788-tencent-uvelichivaet-investitsii-v-ubisoft?from=rss",
+      "title": "Tencent инвестирует ещё 487 миллионов долларов в Ubisoft и повысит долю в подразделении Assassin's Creed, Far Cry и Rainbow Six",
+      "summary": "Компании укрепляют отношения.",
+      "published_at": "2026-12-10T03:26:25+00:00",
       "lang": "ru",
       "tags": [
         "games",
@@ -127,18 +139,6 @@
       "title": "CD Projekt RED добавила некоторых моддеров в титры Cyberpunk 2077",
       "summary": "Студия поблагодарила фанатов за давнюю поддержку игры.",
       "published_at": "2026-12-09T11:21:36+00:00",
-      "lang": "ru",
-      "tags": [
-        "games",
-        "cinema",
-        "tech"
-      ]
-    },
-    {
-      "url": "https://dtf.ru/games/5463128-pereizdanie-dalnoboyshchikov-3?from=rss",
-      "title": "На ПК вышло переиздание «Дальнобойщиков 3»",
-      "summary": "С дополнением «Большие гонки» и контентом из региональных версий игры.",
-      "published_at": "2026-12-09T06:34:06+00:00",
       "lang": "ru",
       "tags": [
         "games",

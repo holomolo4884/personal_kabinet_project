@@ -1,7 +1,17 @@
 {
   "source_id": "the_verge",
-  "fetched_at": "2026-12-10T09:58:13.734223+00:00",
+  "fetched_at": "2026-12-10T10:44:51.470421+00:00",
   "articles": [
+    {
+      "url": "https://www.theverge.com/news/1052753/nvidia-reflex-2-release-date-the-finals",
+      "title": "Nvidia finally releases Reflex 2 to reduce latency on all GeForce RTX GPUs",
+      "summary": "Nvidia is finally releasing its new latency-reducing technology, Reflex 2, almost two years after first announcing it. While more than 200 games already support the original Reflex tech, which reduces latency in multiplayer and single-player games, Reflex 2 is only launching in The Finals today. Nvidia isn't saying what took so long to get Reflex […]",
+      "published_at": "2026-12-10T03:00:00+00:00",
+      "lang": "en",
+      "tags": [
+        "tech"
+      ]
+    },
     {
       "url": "https://www.theverge.com/tech/1053106/baseus-security-v2-pro-dash-cam-4k-parking-sentry-solar-powered",
       "title": "Baseus’ solar-powered dash cam watches your parked car for two weeks, inside and out",
@@ -87,16 +97,6 @@
       "title": "Anker’s 140W charger can power four gadgets at once, and it’s down to $60",
       "summary": "If you’re traveling for the holidays and want to pack light, Anker’s 140W four-port charger can save you from having to lug around multiple power adapters. And right now, you can pick it up at Amazon and directly from Anker (with code WS24GCIUE2) in one of two colors for $59.99 ($30 off) , which matches […]",
       "published_at": "2026-12-09T12:30:00+00:00",
-      "lang": "en",
-      "tags": [
-        "tech"
-      ]
-    },
-    {
-      "url": "https://www.theverge.com/gadgets/1052959/steelseries-arctis-nova-3-headset-macbook-neo-deal-sale",
-      "title": "SteelSeries’ lightweight gaming headset is on sale for under $70 for the first time",
-      "summary": "If heavy gaming headsets are giving you neck pain, the lightweight SteelSeries Arctis Nova 3 Wireless is on sale at Best Buy for an all-time low of $69.99 ($40 off) until 1AM ET tomorrow, December 10th. It’s an impressively comfortable wireless headset for the price, one that’s compatible with PC, the original Nintendo Switch and […]",
-      "published_at": "2026-12-09T11:31:46+00:00",
       "lang": "en",
       "tags": [
         "tech"

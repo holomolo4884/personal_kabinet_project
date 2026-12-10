@@ -10,6 +10,7 @@ from app.db import SCHEMA_VERSION
 from app.domain.adaptation import PARAM_RANGES, AdaptParams
 from app.domain.dates import parse_day, today_in
 from app.models import Source
+from app.repositories import news as news_repo
 from app.repositories import profiles as repo
 from app.schemas.api import (
     BootstrapOut,
@@ -26,6 +27,7 @@ from app.schemas.api import (
     SourceOut,
 )
 from app.services import habits as habits_svc
+from app.services import news as news_svc
 from app.services import profile as svc
 
 router = APIRouter(prefix="/api")
@@ -230,3 +232,48 @@ async def put_habit_log(
     today = today_in(profile.timezone)
     day = await habits_svc.set_log(db, sid, habit_id, payload.date, payload.done, today)
     return day.model_dump(mode="json")
+
+
+@router.get("/news")
+async def get_news(
+    sid: str = Depends(get_sid),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Возвращает ранжированные новости с объяснениями."""
+    interests_list = await repo.list_interests(db, sid)
+    interests = {i.tag for i in interests_list}
+    articles = await news_svc.list_news(db, interests=interests, lang="ru", limit=20)
+    return {"articles": articles, "interests_used": list(interests)}
+
+
+@router.get("/sources")
+async def get_sources(db: AsyncSession = Depends(get_db)) -> dict:
+    """Статус источников для UI."""
+    sources = await news_repo.list_sources(db)
+    return {
+        "sources": [
+            {
+                "id": s.id,
+                "name": s.name,
+                "url": s.url,
+                "enabled": s.enabled,
+                "political": s.political,
+                "last_status": s.last_status,
+                "last_error": s.last_error,
+                "last_fetch_at": s.last_fetch_at.isoformat() if s.last_fetch_at else None,
+            }
+            for s in sources
+        ]
+    }
+
+
+@router.post("/news/refresh")
+async def refresh_news(
+    sid: str = Depends(get_sid),
+    db: AsyncSession = Depends(get_db),
+    settings: Settings = Depends(get_settings_dep),
+) -> dict:
+    """Принудительное обновление кэша новостей."""
+    stats = await news_svc.fetch_and_cache(db, mode=settings.news_mode)
+    await db.commit()
+    return dict(stats)
