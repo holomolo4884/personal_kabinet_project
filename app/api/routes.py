@@ -14,7 +14,6 @@ from app.repositories import news as news_repo
 from app.repositories import profiles as repo
 from app.schemas.api import (
     BootstrapOut,
-    FunDayOut,
     FunDrawIn,
     HabitCreate,
     HabitLogPut,
@@ -302,7 +301,13 @@ async def adaptation_events(
 ) -> dict:
     """Возвращает журнал событий адаптации (что и почему изменилось)."""
     from app.models import AdaptEvent
-    stmt = select(AdaptEvent).where(AdaptEvent.session_id == sid).order_by(AdaptEvent.created_at.desc()).limit(20)
+    
+    stmt = (
+        select(AdaptEvent)
+        .where(AdaptEvent.session_id == sid)
+        .order_by(AdaptEvent.created_at.desc())
+        .limit(20)
+    )
     events = list(await db.scalars(stmt))
     return {
         "events": [

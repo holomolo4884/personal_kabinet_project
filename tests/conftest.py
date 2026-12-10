@@ -15,9 +15,9 @@ from app.models import Article, Source
 
 
 @pytest.fixture
-def settings(tmp_path: Path) -> Settings:
+def settings() -> Settings:
     return Settings(
-        database_url=f"sqlite+aiosqlite:///{tmp_path}/test.db",
+        database_url="sqlite+aiosqlite:///:memory:",
         news_mode="snapshot",
         cookie_secure=False,
         seed_demo=False,

@@ -127,8 +127,10 @@ async def list_news(
         return []
 
     # Читаем обученные веса
-    deltas = {d.key: d.delta for d in await profile_repo.list_deltas(db, sid) if d.key_type == "tag"}
-    
+    deltas = {
+        d.key: d.delta for d in await profile_repo.list_deltas(db, sid) if d.key_type == "tag"
+    }
+
     # Простое ранжирование
     now = datetime.now(UTC)
     scored: list[tuple[float, Article, list[str]]] = []
@@ -165,7 +167,7 @@ def _score_article(
     deltas = deltas or {}
 
     article_tags = set(article.tags or [])
-    
+
     # Релевантность интересам (база + обучение)
     for tag in article_tags:
         if tag in interests:

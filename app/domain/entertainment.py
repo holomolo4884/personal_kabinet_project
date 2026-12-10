@@ -180,6 +180,7 @@ DIE_FACES: tuple[str, ...] = ("⚀", "⚁", "⚂", "⚃", "⚄", "⚅")
 
 # ---------------------------------------------------------------- Функции
 
+
 def _seed_from(*parts: str) -> int:
     digest = hashlib.sha256("|".join(parts).encode()).digest()
     return int.from_bytes(digest[:8], "big")

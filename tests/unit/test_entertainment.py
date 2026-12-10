@@ -21,11 +21,8 @@ class TestDailyTarot:
             assert 0 <= card.index < len(fun.TAROT_CARDS)
 
     def test_different_day_can_differ(self) -> None:
-        """Проверяем, что функция зависит от даты (не статична): 7 дней подряд — не все одинаковы."""
-        indices = [
-            fun.daily_tarot_card("aries", DAY + timedelta(days=i)).index
-            for i in range(7)
-        ]
+        """Функция зависит от даты: 7 дней подряд — не все одинаковы."""
+        indices = [fun.daily_tarot_card("aries", DAY + timedelta(days=i)).index for i in range(7)]
         assert len(set(indices)) > 1
 
 

@@ -18,7 +18,9 @@ async def get_draws(db: AsyncSession, sid: str, day: date) -> list[Draw]:
     return list(result.scalars().all())
 
 
-async def save_draw(db: AsyncSession, sid: str, day: date, kind: str, payload: dict, seed: str) -> Draw:
+async def save_draw(
+    db: AsyncSession, sid: str, day: date, kind: str, payload: dict, seed: str
+) -> Draw:
     await db.execute(delete(Draw).where(Draw.session_id == sid, Draw.day == day, Draw.kind == kind))
     row = Draw(session_id=sid, day=day, kind=kind, payload=payload, seed=seed)
     db.add(row)

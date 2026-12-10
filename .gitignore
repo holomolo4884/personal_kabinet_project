@@ -13,3 +13,4 @@ web/dist/
 coverage.xml
 .DS_Store
 pytest-of-Vladik/
+.pytest*

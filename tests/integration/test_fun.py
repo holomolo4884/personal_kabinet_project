@@ -44,7 +44,9 @@ async def test_dice_roll_saved_and_replaced(client: AsyncClient) -> None:
     # Явное повторное действие заменяет результат.
     r2 = await client.post("/api/fun/draw", json={"kind": "dice", "date": today})
     assert 1 <= r2.json()["dice_face"] <= 6
-    assert (await client.get(f"/api/fun/day?date={today}")).json()["dice_face"] == r2.json()["dice_face"]
+    assert (await client.get(f"/api/fun/day?date={today}")).json()["dice_face"] == r2.json()[
+        "dice_face"
+    ]
 
 
 async def test_free_tarot_draw(client: AsyncClient) -> None:
@@ -96,7 +98,9 @@ async def test_horoscope_after_birth_date(client: AsyncClient) -> None:
     assert body["horoscope"]["text"]
 
 
-async def test_fun_isolated_between_visitors(client: AsyncClient, other_client: AsyncClient) -> None:
+async def test_fun_isolated_between_visitors(
+    client: AsyncClient, other_client: AsyncClient
+) -> None:
     today = (await _today(client)).isoformat()
     r = await client.post("/api/fun/draw", json={"kind": "tarot_day", "date": today})
     assert r.status_code == 200

@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domain import entertainment as fun_domain
 from app.domain.errors import DayError, FunError
-from app.domain.zodiac import sign_for, ZodiacSign
+from app.domain.zodiac import ZodiacSign, sign_for
 from app.models import Profile
 from app.repositories import fun as fun_repo
 from app.repositories import profiles as repo
